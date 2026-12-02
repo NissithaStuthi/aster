@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: aster_db
+      POSTGRES_USER: aster_user
+      POSTGRES_PASSWORD: aster_password_change_me
+    volumes:
+      - aster_pgdata:/var/lib/postgresql/data
+      - ./backend/db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aster_user -d aster_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://aster_user:aster_password_change_me@db:5432/aster_db
+      JWT_SECRET_KEY: replace-with-a-long-random-secret-key-in-production
+      CORS_ORIGINS: http://localhost:3000,http://localhost
+      UPLOAD_DIR: /app/uploads/resumes
+    volumes:
+      - aster_uploads:/app/uploads
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ""
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  aster_pgdata:
+  aster_uploads:

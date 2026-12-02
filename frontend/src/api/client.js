@@ -1,0 +1,33 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+
+export async function apiRequest(path, { method = 'GET', body, token, isFormData = false } = {}) {
+  const headers = {}
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+  if (!isFormData && body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+  }
+
+  let response
+  try {
+    response = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new Error(
+      `Unable to reach the ASTER API at ${API_BASE_URL}. Ensure the FastAPI backend is running.`
+    )
+  }
+
+  const data = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    const detail = Array.isArray(data.detail)
+      ? data.detail.map((err) => err.msg).join(', ')
+      : data.detail || `Request failed (${response.status})`
+    throw new Error(detail)
+  }
+  return data
+}
