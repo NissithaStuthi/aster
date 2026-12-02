@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.schema import CreateTable
 
-from app.core.database import Base, verify_database_connection
+from app.core.database import Base, normalize_database_url, verify_database_connection
 from app.crud import (
     aptitude_test_repo,
     course_repo,
@@ -235,4 +235,16 @@ def test_postgresql_ddl_compilation():
     assert "JSONB" in combined_ddl
     assert "FOREIGN KEY" in combined_ddl
     assert "ck_saved_exactly_one_target" in combined_ddl
+
+
+def test_render_database_url_normalization():
+    assert (
+        normalize_database_url("postgres://user:pass@host:5432/db")
+        == "postgresql+psycopg://user:pass@host:5432/db"
+    )
+    assert (
+        normalize_database_url("postgresql://user:pass@host:5432/db")
+        == "postgresql+psycopg://user:pass@host:5432/db"
+    )
+    assert normalize_database_url("sqlite:///./local.db") == "sqlite:///./local.db"
 

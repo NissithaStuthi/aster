@@ -49,3 +49,14 @@ docker compose up --build -d
 - Frontend (Nginx): `http://localhost:3000`
 - Backend API (FastAPI OpenAPI docs): `http://localhost:8000/docs`
 - PostgreSQL 18: internal `db:5432` initialized via [schema.sql](backend/db/schema.sql)
+
+## Render Deployment (Blueprint)
+This repository includes [render.yaml](render.yaml) defining:
+- `aster-db` (Render PostgreSQL)
+- `aster-api` (Python FastAPI Web Service)
+- `aster-web` (React + Vite Static Site with SPA rewrite)
+
+1. Push this repository to GitHub or GitLab.
+2. In the Render Dashboard, select **New → Blueprint** and connect the repository.
+3. Render will provision `aster-db`, `aster-api`, and `aster-web` automatically.
+4. *(Optional)* Run `uv run python -m scripts.init_db --seed` in the `aster-api` Shell to seed demo student/admin accounts (`student@aster.edu` / `admin@aster.edu`).

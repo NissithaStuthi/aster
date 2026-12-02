@@ -1,4 +1,11 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+function resolveApiBaseUrl() {
+  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
+  if (!raw) return 'http://localhost:8000'
+  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
+  return `https://${raw}`
+}
+
+const API_BASE_URL = resolveApiBaseUrl()
 
 export async function apiRequest(path, { method = 'GET', body, token, isFormData = false } = {}) {
   const headers = {}

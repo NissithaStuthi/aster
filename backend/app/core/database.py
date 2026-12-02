@@ -10,10 +10,19 @@ class Base(DeclarativeBase):
     """Declarative base class for all ASTER ORM models."""
 
 
+def normalize_database_url(url: str) -> str:
+    """Ensure Render/Heroku postgres:// or postgresql:// URLs use the psycopg v3 driver."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
+
+
 def create_db_engine(database_url: str | None = None) -> Engine:
     """Create a configured SQLAlchemy engine for PostgreSQL or another target URL."""
     settings = get_settings()
-    url = database_url or settings.database_url
+    url = normalize_database_url(database_url or settings.database_url)
 
     engine_kwargs: dict = {
         "echo": settings.db_echo,
