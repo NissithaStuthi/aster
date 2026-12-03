@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 from typing import Any
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.crud.base import BaseRepository
@@ -34,6 +34,10 @@ class UserRepository(BaseRepository[User]):
     def get_by_email(self, db: Session, email: str) -> User | None:
         stmt = select(User).where(User.email == email)
         return db.scalars(stmt).first()
+
+    def count_admins(self, db: Session) -> int:
+        stmt = select(func.count(User.id)).where(User.role == "admin")
+        return int(db.scalar(stmt) or 0)
 
 
 class StudentProfileRepository(BaseRepository[StudentProfile]):

@@ -5,7 +5,7 @@ import AsterLogo from '../components/AsterLogo'
 import { useAuth } from '../context/useAuth'
 
 export default function LoginPage() {
-  const { login } = useAuth()
+  const { login, logout } = useAuth()
   const navigate = useNavigate()
   const [role, setRole] = useState('student')
   const [email, setEmail] = useState('')
@@ -29,8 +29,15 @@ export default function LoginPage() {
 
     setSubmitting(true)
     try {
-      const user = await login(email.trim(), password)
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard')
+      const signedInUser = await login(email.trim(), password)
+      if (role === 'admin' && signedInUser.role !== 'admin') {
+        logout()
+        setError(
+          'This account has Student access, not Administrator privileges. Switch to Student sign-in or use an Administrator account.'
+        )
+        return
+      }
+      navigate(signedInUser.role === 'admin' ? '/admin' : '/dashboard')
     } catch (err) {
       setError(err.message)
     } finally {
@@ -53,13 +60,17 @@ export default function LoginPage() {
         <div className="mt-8 space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 text-sm text-slate-600">
           <div className="flex items-start gap-2.5">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#1D6FE8]" />
-            <span>Students view tailored career recommendations and saved alerts.</span>
+            <span>
+              <strong>Students</strong> self-register on the Sign Up page and access
+              profiles, resume analysis, and recommendations.
+            </span>
           </div>
           <div className="flex items-start gap-2.5">
             <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#1D6FE8]" />
             <span>
-              Administrators maintain verified test, course, scholarship, and placement
-              records.
+              <strong>Administrators</strong> are provisioned securely by an existing
+              admin in the Admin Console (or via backend bootstrap config) to prevent
+              unauthorized access.
             </span>
           </div>
         </div>
@@ -80,7 +91,10 @@ export default function LoginPage() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setRole(item.id)}
+                onClick={() => {
+                  setRole(item.id)
+                  setError('')
+                }}
                 className={`rounded-lg py-2 text-xs font-semibold transition-colors ${
                   role === item.id
                     ? 'bg-white text-[#0F254A] shadow-xs'
@@ -92,7 +106,18 @@ export default function LoginPage() {
             ))}
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+          {role === 'admin' && (
+            <div className="mt-4 rounded-xl border border-blue-100 bg-[#EFF6FF]/70 px-3.5 py-2.5 text-xs text-slate-600">
+              <p className="font-semibold text-[#0F254A]">Administrator Access Policy</p>
+              <p className="mt-0.5">
+                Public registration only creates Student accounts. Use your assigned admin
+                credentials (local dev bootstrap: <code>admin@aster.edu</code> /{' '}
+                <code>Admin@123</code>) to enter the Admin Console and manage users.
+              </p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
               <label
                 htmlFor="login-email"
@@ -107,7 +132,7 @@ export default function LoginPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="student@university.edu"
+                  placeholder={role === 'admin' ? 'admin@aster.edu' : 'student@university.edu'}
                   className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-3.5 pl-10 text-sm text-[#0F254A] placeholder:text-slate-400 focus:border-[#1D6FE8] focus:ring-2 focus:ring-blue-100 focus:outline-none"
                 />
               </div>
@@ -159,7 +184,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-slate-500">
-            New to ASTER?{' '}
+            New student to ASTER?{' '}
             <Link to="/register" className="font-semibold text-[#1D6FE8] hover:underline">
               Create a student account
             </Link>

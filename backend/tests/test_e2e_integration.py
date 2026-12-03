@@ -25,12 +25,13 @@ def e2e_client(tmp_path, monkeypatch):
 
     with TestingSession() as db:
         seed_all_catalogs(db)
-        user_repo.create(
-            db,
-            email="admin@aster.edu",
-            password_hash=hash_password("Admin@123"),
-            role="admin",
-        )
+        if user_repo.get_by_email(db, "admin@aster.edu") is None:
+            user_repo.create(
+                db,
+                email="admin@aster.edu",
+                password_hash=hash_password("Admin@123"),
+                role="admin",
+            )
 
     app = create_app()
 

@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     max_resume_bytes: int = 5 * 1024 * 1024  # 5 MB
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # Bootstrap Administrator (override via DEFAULT_ADMIN_EMAIL / DEFAULT_ADMIN_PASSWORD in production)
+    default_admin_email: str = "admin@aster.edu"
+    default_admin_password: str = "Admin@123"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

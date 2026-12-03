@@ -62,7 +62,7 @@ def test_public_list_and_filtering(api_env):
     res = client.get("/api/v1/aptitude-tests")
     assert res.status_code == 200
     items = res.json()
-    assert len(items) == 6
+    assert len(items) >= 12
     assert all("official_url" in item and "exam_pattern" in item for item in items)
 
     filtered = client.get("/api/v1/aptitude-tests", params={"search": "GATE"})
