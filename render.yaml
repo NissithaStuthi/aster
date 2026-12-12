@@ -21,10 +21,7 @@ services:
       - key: JWT_SECRET_KEY
         generateValue: true
       - key: CORS_ORIGINS
-        fromService:
-          type: web
-          name: aster-web
-          envVarKey: RENDER_EXTERNAL_URL
+        value: https://aster-web.onrender.com
       - key: UPLOAD_DIR
         value: /tmp/aster_uploads
 

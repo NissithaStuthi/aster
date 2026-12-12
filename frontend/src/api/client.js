@@ -1,11 +1,17 @@
 function resolveApiBaseUrl() {
   const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
   if (!raw) return 'http://localhost:8000'
-  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
-  if (!raw.includes('.') && !raw.startsWith('localhost')) {
-    return `https://${raw}.onrender.com`
+  const withScheme =
+    raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`
+  try {
+    const parsed = new URL(withScheme)
+    if (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost') {
+      parsed.hostname = `${parsed.hostname}.onrender.com`
+    }
+    return parsed.toString().replace(/\/+$/, '')
+  } catch {
+    return withScheme
   }
-  return `https://${raw}`
 }
 
 const API_BASE_URL = resolveApiBaseUrl()
