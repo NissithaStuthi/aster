@@ -60,3 +60,8 @@ This repository includes [render.yaml](render.yaml) defining:
 2. In the Render Dashboard, select **New → Blueprint** and connect the repository.
 3. Render will provision `aster-db`, `aster-api`, and `aster-web` automatically.
 4. *(Optional)* Run `uv run python -m scripts.init_db --seed` in the `aster-api` Shell to seed demo student/admin accounts (`student@aster.edu` / `admin@aster.edu`).
+
+### Keeping `aster-api` Online (No Cold-Start Delays)
+Render Free web services spin down after 15 minutes without HTTP traffic (and include 750 free instance hours/month):
+- **Option A — Free Uptime Monitor (UptimeRobot / cron-job.org):** Create a free **HTTP(S)** monitor targeting `https://<your-aster-api>.onrender.com/api/v1/health` with a **10-minute** check interval.
+- **Option B — Always-On Render Plan:** Change `plan: free` to `plan: starter` under `aster-api` in `render.yaml` for guaranteed 24/7 uptime with zero spin-down.

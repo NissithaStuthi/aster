@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
+import { warmUpBackend } from './api/client'
 import Layout from './components/Layout'
 
 const LandingPage = lazy(() => import('./pages/LandingPage'))
@@ -25,6 +26,10 @@ function PageFallback() {
 }
 
 export default function App() {
+  useEffect(() => {
+    warmUpBackend()
+  }, [])
+
   return (
     <AuthProvider>
       <BrowserRouter>

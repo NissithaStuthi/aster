@@ -16,6 +16,10 @@ function resolveApiBaseUrl() {
 
 const API_BASE_URL = resolveApiBaseUrl()
 
+export function warmUpBackend() {
+  fetch(`${API_BASE_URL}/api/v1/health`).catch(() => {})
+}
+
 export async function apiRequest(path, { method = 'GET', body, token, isFormData = false } = {}) {
   const headers = {}
   if (token) {
