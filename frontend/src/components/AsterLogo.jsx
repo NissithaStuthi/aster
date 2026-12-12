@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 
 /**
  * ASTER Brand Mark & Wordmark
- * Inspired by a compass star ("aster" = star) guiding student career direction.
+ * Study-themed academic emblem combining a graduation cap and open book.
  */
 export default function AsterLogo({ to = '/', size = 'md', showTagline = false }) {
   const sizes = {
@@ -23,11 +23,25 @@ export default function AsterLogo({ to = '/', size = 'md', showTagline = false }
           fill="none"
           aria-hidden="true"
         >
+          {/* Graduation cap */}
+          <path d="M18 6L31 12L18 18L5 12L18 6Z" fill="#60A5FA" />
           <path
-            d="M18 4L21.3 14.7L32 18L21.3 21.3L18 32L14.7 21.3L4 18L14.7 14.7L18 4Z"
-            fill="#60A5FA"
+            d="M29 13V19"
+            stroke="#93C5FD"
+            strokeWidth="2"
+            strokeLinecap="round"
           />
-          <circle cx="18" cy="18" r="3.2" fill="#FFFFFF" />
+          {/* Open book */}
+          <path
+            d="M7.5 19.5C11.2 19.5 14.8 20.4 18 22.4C21.2 20.4 24.8 19.5 28.5 19.5V28.5C24.8 28.5 21.2 29.4 18 31.2C14.8 29.4 11.2 28.5 7.5 28.5V19.5Z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M18 22.4V31.2"
+            stroke="#0F254A"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
         </svg>
       </span>
       <span className="flex flex-col leading-none">
