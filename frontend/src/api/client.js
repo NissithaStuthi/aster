@@ -2,6 +2,9 @@ function resolveApiBaseUrl() {
   const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '')
   if (!raw) return 'http://localhost:8000'
   if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
+  if (!raw.includes('.') && !raw.startsWith('localhost')) {
+    return `https://${raw}.onrender.com`
+  }
   return `https://${raw}`
 }
 

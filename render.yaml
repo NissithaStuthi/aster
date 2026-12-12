@@ -24,7 +24,7 @@ services:
         fromService:
           type: web
           name: aster-web
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
       - key: UPLOAD_DIR
         value: /tmp/aster_uploads
 
@@ -39,7 +39,7 @@ services:
         fromService:
           type: web
           name: aster-api
-          property: host
+          envVarKey: RENDER_EXTERNAL_URL
     routes:
       - type: rewrite
         source: /*
